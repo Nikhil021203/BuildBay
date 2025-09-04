@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard - BuildBay</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" th:href="@{/}">BuildBay</a>
+        <div class="collapse navbar-collapse">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit" class="btn btn-link nav-link">Logout</button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-4">
+
+    <h2>Admin Dashboard</h2>
+    <p class="text-muted">Manage users and projects</p>
+
+    <!-- Alerts -->
+    <div th:if="${param.userDeleted}" class="alert alert-success">✅ User deleted successfully!</div>
+    <div th:if="${param.projectDeleted}" class="alert alert-success">✅ Project deleted successfully!</div>
+
+    <div class="row">
+        <!-- Users Table -->
+        <div class="col-md-6">
+            <h4>All Users</h4>
+
+            <!-- User Search -->
+            <form th:action="@{/admin/dashboard}" method="get" class="d-flex mb-2">
+                <input type="text" name="userSearch" th:value="${userSearch}" class="form-control me-2" placeholder="Search users...">
+                <button type="submit" class="btn btn-primary">Search</button>
+            </form>
+
+            <table class="table table-striped table-bordered">
+                <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="user : ${users.content}">
+                    <td th:text="${user.id}"></td>
+                    <td th:text="${user.username}"></td>
+                    <td th:text="${user.email}"></td>
+                    <td th:text="${user.role}"></td>
+                    <td>
+                        <form th:action="@{/admin/user/delete/{id}(id=${user.id})}" method="post"
+                              onsubmit="return confirm('Are you sure you want to delete this user?');">
+                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+
+            <!-- User Pagination -->
+            <nav>
+                <ul class="pagination">
+                    <li class="page-item" th:classappend="${users.first} ? 'disabled'">
+                        <a class="page-link" th:href="@{/admin/dashboard(userPage=${users.number - 1}, userSearch=${userSearch}, projectPage=${projects.number}, projectSearch=${projectSearch})}">Previous</a>
+                    </li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, users.totalPages-1)}"
+                        th:classappend="${i == users.number} ? 'active'">
+                        <a class="page-link"
+                           th:href="@{/admin/dashboard(userPage=${i}, userSearch=${userSearch}, projectPage=${projects.number}, projectSearch=${projectSearch})}"
+                           th:text="${i+1}"></a>
+                    </li>
+                    <li class="page-item" th:classappend="${users.last} ? 'disabled'">
+                        <a class="page-link" th:href="@{/admin/dashboard(userPage=${users.number + 1}, userSearch=${userSearch}, projectPage=${projects.number}, projectSearch=${projectSearch})}">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+
+        <!-- Projects Table -->
+        <div class="col-md-6">
+            <h4>All Projects</h4>
+
+            <!-- Project Search -->
+            <form th:action="@{/admin/dashboard}" method="get" class="d-flex mb-2">
+                <input type="text" name="projectSearch" th:value="${projectSearch}" class="form-control me-2" placeholder="Search projects...">
+                <button type="submit" class="btn btn-primary">Search</button>
+            </form>
+
+            <table class="table table-striped table-bordered">
+                <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Owner</th>
+                    <th>Price</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="project : ${projects.content}">
+                    <td th:text="${project.id}"></td>
+                    <td th:text="${project.name}"></td>
+                    <td th:text="${project.user.username}"></td>
+                    <td th:text="${project.price}"></td>
+                    <td>
+                        <form th:action="@{/admin/project/delete/{id}(id=${project.id})}" method="post"
+                              onsubmit="return confirm('Are you sure you want to delete this project?');">
+                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+
+            <!-- Project Pagination -->
+            <nav>
+                <ul class="pagination">
+                    <li class="page-item" th:classappend="${projects.first} ? 'disabled'">
+                        <a class="page-link" th:href="@{/admin/dashboard(projectPage=${projects.number - 1}, projectSearch=${projectSearch}, userPage=${users.number}, userSearch=${userSearch})}">Previous</a>
+                    </li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, projects.totalPages-1)}"
+                        th:classappend="${i == projects.number} ? 'active'">
+                        <a class="page-link"
+                           th:href="@{/admin/dashboard(projectPage=${i}, projectSearch=${projectSearch}, userPage=${users.number}, userSearch=${userSearch})}"
+                           th:text="${i+1}"></a>
+                    </li>
+                    <li class="page-item" th:classappend="${projects.last} ? 'disabled'">
+                        <a class="page-link" th:href="@{/admin/dashboard(projectPage=${projects.number + 1}, projectSearch=${projectSearch}, userPage=${users.number}, userSearch=${userSearch})}">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>
